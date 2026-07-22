@@ -399,14 +399,13 @@ footer{background:var(--bark);border-top:1px solid rgba(196,122,43,.15);padding:
 <section class="sec sec-shows" id="shows">
   <div class="s-in">
     <div class="lbl">Our Agenda</div>
-    <h2 class="h2">Upcoming <em>Shows</em></h2>
-    <div class="shows">
-      <div class="show reveal"><div class="show-date">Jul 2025</div><div class="show-info"><div class="show-venue">Album Release: Pictures</div><div class="show-loc">Available on Bandcamp now</div></div><a href="https://crookedcreek.bandcamp.com/album/pictures" target="_blank" class="ticket-btn">Listen Now</a></div>
-      <div class="show reveal"><div class="show-date">TBA</div><div class="show-info"><div class="show-venue">The Wheel Club</div><div class="show-loc">Montreal, QC</div></div><a href="https://www.instagram.com/crookedcreekband/" target="_blank" class="ticket-btn">Follow for Dates</a></div>
-      <div class="show reveal"><div class="show-date">TBA</div><div class="show-info"><div class="show-venue">Grumpy's Bar</div><div class="show-loc">Montreal, QC</div></div><a href="https://www.instagram.com/crookedcreekband/" target="_blank" class="ticket-btn">Follow for Dates</a></div>
-      <div class="show reveal"><div class="show-date">TBA</div><div class="show-info"><div class="show-venue">Barfly</div><div class="show-loc">Montreal, QC</div></div><a href="https://www.instagram.com/crookedcreekband/" target="_blank" class="ticket-btn">Follow for Dates</a></div>
+    <h2 class="h2">Ottawa Valley <em>Tour</em></h2>
+    <div id="upcomingShows"></div>
+    <div id="pastShowsWrap" style="display:none;margin-top:48px">
+      <div class="lbl" style="margin-bottom:16px">What You Missed</div>
+      <div id="pastShows"></div>
     </div>
-    <div class="shows-cta">
+    <div class="shows-cta" style="margin-top:32px">
       <a href="https://www.instagram.com/crookedcreekband/" target="_blank" class="btn btn-outline"><i class="fa-brands fa-instagram"></i> Follow for Show Updates</a>
       <a href="#booking" class="btn btn-gold"><i class="fa-regular fa-calendar"></i> Book for Your Venue</a>
     </div>
@@ -552,6 +551,49 @@ document.querySelectorAll('.ipost').forEach(function(el){
     }else{window.open(el.dataset.url,'_blank');}
   });
 });
+
+// Dynamic shows
+var shows = [
+  {date:'2026-07-30', label:'Jul 30', venue:'Snow Road Hall',    loc:'Snow Road, ON',      url:'https://www.instagram.com/crookedcreekband/'},
+  {date:'2026-07-31', label:'Jul 31', venue:'Old Union Hall',    loc:'Mississippi Mills, ON', url:'https://www.instagram.com/crookedcreekband/'},
+  {date:'2026-08-01', label:'Aug 1',  venue:'Lombardy Fair',     loc:'Lombardy, ON',       url:'https://www.instagram.com/crookedcreekband/'},
+  {date:'2026-08-02', label:'Aug 2',  venue:'Lombardy Fair',     loc:'Lombardy, ON',       url:'https://www.instagram.com/crookedcreekband/'},
+  {date:'2026-08-05', label:'Aug 5',  venue:'Red Bird Live',     loc:'Ottawa, ON',         url:'https://www.instagram.com/crookedcreekband/'},
+  {date:'2026-08-15', label:'Aug 15', venue:'MusicWestport',     loc:'Westport, ON',       url:'https://www.instagram.com/crookedcreekband/'},
+  {date:'2026-08-15', label:'Aug 15', venue:'Straydog Brewing',  loc:'Orléans, ON',        url:'https://www.instagram.com/crookedcreekband/'}
+];
+function buildShowHTML(show, past) {
+  return '<div class="show reveal' + (past ? ' show-past' : '') + '">' +
+    '<div class="show-date">' + show.label + '</div>' +
+    '<div class="show-info">' +
+      '<div class="show-venue">' + show.venue + '</div>' +
+      '<div class="show-loc">' + show.loc + '</div>' +
+    '</div>' +
+    '<a href="' + show.url + '" target="_blank" class="ticket-btn">' + (past ? 'View Photos' : 'Follow for Info') + '</a>' +
+  '</div>';
+}
+(function renderShows(){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var upcoming = [], past = [];
+  shows.forEach(function(s){
+    var d = new Date(s.date);
+    if(d >= today) upcoming.push(s); else past.push(s);
+  });
+  var upWrap = document.getElementById('upcomingShows');
+  var pastWrap = document.getElementById('pastShowsWrap');
+  var pastList = document.getElementById('pastShows');
+  if(upcoming.length){
+    upWrap.innerHTML = '<div class="shows">' + upcoming.map(function(s){return buildShowHTML(s,false);}).join('') + '</div>';
+  } else {
+    upWrap.innerHTML = '<p style="font-style:italic;color:var(--light);margin-bottom:24px">No upcoming shows at the moment — follow us on Instagram for new dates!</p>';
+  }
+  if(past.length){
+    pastWrap.style.display = 'block';
+    pastList.innerHTML = '<div class="shows" style="opacity:.65">' + past.map(function(s){return buildShowHTML(s,true);}).join('') + '</div>';
+  }
+  // Re-observe reveals
+  document.querySelectorAll('.show.reveal').forEach(function(el){ro.observe(el);});
+})();
 
 async function submitContact(){
   var name=document.getElementById('cfName').value.trim();
